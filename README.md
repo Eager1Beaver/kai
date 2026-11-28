@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon/icon_64x64.png" width="64" alt="KAI icon">
+<img src="assets/icon/src/icon_512x512_v1.0.0.svg" width="64" alt="KAI icon">
 
 # KAI
 
