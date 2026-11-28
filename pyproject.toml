@@ -1,0 +1,28 @@
+[project]
+name = "kai"
+version = "1.0.0"
+description = "Analyze periodic calcium imaging signals"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "matplotlib>=3.10.3,<4",
+    "numpy>=2.2.6,<3",
+    "openpyxl>=3.1.5,<4",
+    "pandas>=2.2.3,<3",
+    "scipy>=1.15.3,<2",
+    "xlrd>=2.0.2,<3",
+    "xlsxwriter>=3.2.9,<4",
+]
+
+[dependency-groups]
+web = [
+    "plotly>=6.3.1,<7",
+    "streamlit>=1.50,<2",
+    "streamlit-plotly-events2>=0.0.7,<0.1",
+]
+dev = ["pytest>=8.4.2,<9"]
+
+[tool.uv]
+default-groups = ["web"]
