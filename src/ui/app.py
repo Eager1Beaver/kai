@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os, json, tkinter as tk
+from pathlib import Path
 from tkinter import ttk, filedialog, messagebox
 import numpy as np
 import pandas as pd
@@ -23,6 +24,8 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("KAI - Calcium Imaging Analyzer")
+        icon_path = Path(__file__).with_name("kai.png")
+        self.iconphoto(True, tk.PhotoImage(master=self, file=icon_path))
         self.geometry("1100x700")
         self._build_styles()
 
