@@ -1,6 +1,11 @@
-/assets
-data/output/test_*
-/kai
-/src/__pycache__
-/src/ui/__pycache__
-/.st_tmp
+/assets/icon/
+!/assets/icon/icon_64x64.png
+/.venv/
+__pycache__/
+.pytest_cache/
+/.st_tmp/
+
+/data/**
+!/data/samples/
+!/data/samples/1/
+!/data/samples/1/sample_raw_signal_data.csv
