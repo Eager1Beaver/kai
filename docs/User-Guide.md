@@ -1,12 +1,12 @@
 # KAI — Calcium Imaging Periodic Signal Analyzer
 _User Guide_  
-**Version:** 1.0 • **Last updated:** 2025-10-27
+**Version:** 1.0 • **Last updated:** 2026-11-27
 
 ---
 
 ## 1) What this app does
 
-KAI loads a **raw periodic calcium-imaging signal** (and an optional **ambient** signal), optionally **subtracts** ambient, **filters/smooths** the result, **detects peaks & segments** the trace into **periods**, lets you **curate** periods (remove outliers, insert missing minima), and then computes **metrics** (per-period and aggregated). Finally, it **exports** figures and a structured **Excel/CSV** bundle for downstream analysis.
+KAI loads a **raw periodic calcium imaging signal** and an optional **ambient** signal. It can subtract ambient, smooth the trace, detect peaks and periods, and calculate per-period and summary metrics. You can review and edit the detected periods and export an Excel workbook, PNG figures, and a JSON file with the analysis settings.
 
 The app runs as a **web UI** (Streamlit) and can also be used locally.
 
@@ -14,12 +14,11 @@ The app runs as a **web UI** (Streamlit) and can also be used locally.
 
 ## 2) Inputs and sample data
 
-- **Raw signal**: CSV (or Excel) with at least two columns, typically **time** and **signal**. Common headers: `time`/`t` (seconds or ms) and `signal`/`value`/`intensity`.
-- **Ambient signal (optional)**: same shape as raw, used to remove measurement background before analysis.
+- Provide the raw signal as a CSV, `.xlsx`, or `.xls` file with at least two columns. Use time in **seconds** and headers such as `time` or `t` and `signal`, `intensity`, or `i`.
+- Provide the optional ambient signal in the same format. KAI interpolates it onto the raw trace's timestamps. The ambient offset control is in milliseconds.
 - **Sampling**: non-uniform sampling is supported; the app resamples where needed for period overlays.
-- **Sample files**: see the repository’s `data/` folder (e.g., `sample_raw_signal_data.csv`, `sample_ambient_signal_data.csv`).
-
-> **Tip:** If your columns use different names, set them during load (the UI allows choosing which columns are time vs signal).
+- Try the [sample raw signal](../data/samples/1/sample_raw_signal_data.csv).
+- For Excel files, the apps read the first worksheet. Place the data you want to analyze on that sheet.
 
 ---
 
@@ -27,7 +26,6 @@ The app runs as a **web UI** (Streamlit) and can also be used locally.
 
 1. **Load data**  
    - Upload **Raw** (required) and **Ambient** (optional).  
-   - Confirm which columns are **time** and **signal** (if prompted).  
    - If ambient is provided, KAI shows _raw – ambient_ as the working trace.
 
 2. **Smooth / filter** (optional)  
@@ -44,10 +42,10 @@ The app runs as a **web UI** (Streamlit) and can also be used locally.
 
 5. **Review overlay & metrics**  
    - **Overlay tab**: see all retained periods normalized/time-warped; view mean ± dispersion.  
-   - **Metrics tab**: see per-period metrics and aggregation (mean ± SD/SEM, depending on configuration).
+   - The **Metrics** tab shows the mean and standard deviation across retained periods. The export includes individual period metrics.
 
 6. **Export**  
-   - Click **Export** to save an Excel workbook (plus optional CSVs and figures).
+   - Click **Export** to save an Excel workbook, PNG figures, and the session JSON file.
 
 ---
 
@@ -89,17 +87,9 @@ Select a smoothing strength that keeps morphology intact.
 
 ## 7) Metrics (per‑period and aggregated)
 
-KAI computes standard transient morphology metrics for each retained period and aggregates them:
+KAI reports time to peak, 10–90% rise time, 90–10% decay time, upstroke and downstroke slopes and angles, and area above baseline. It reports these metrics for the unsmoothed and smoothed traces.
 
-- **Amplitude**: peak value minus baseline (min).  
-- **Cycle length (CL)**: time between consecutive minima.  
-- **Rise time**: time from baseline (or defined low percentile) to peak.  
-- **Decay time**: time from peak back to baseline (or defined high→low percent).  
-- **Upstroke / downstroke slopes**: max positive and negative derivatives in rise/decay windows.  
-- **Area under curve (AUC)**: integral over the period (baseline-subtracted).  
-- **APD20 / APD50 / APD90**: “action potential duration” analogs for calcium transients — **time from peak** until the signal has **repolarized by 20/50/90%** of the **peak‑to‑baseline** amplitude.  
-  - Concretely, KAI finds the **peak**, computes amplitude **A = peak − baseline**, then locates the **level‑crossings** at `peak − 0.2A`, `peak − 0.5A`, and `peak − 0.9A` on the **decay** limb; the durations to those crossings are APD20/50/90.  
-  - Aggregations (e.g., mean ± SD) are shown in the **Metrics** tab and exported.
+For APD20, APD50, and APD90, KAI measures the time between the rising and falling crossings of the same amplitude level. The levels are 80%, 50%, and 10% of the peak height above baseline, respectively. KAI interpolates each crossing between samples.
 
 > **Note on correctness:** If APD values appear reversed (e.g., APD20 > APD90), check smoothing (S too high), period boundaries, or verify baseline estimation for that period.
 
@@ -107,16 +97,11 @@ KAI computes standard transient morphology metrics for each retained period and 
 
 ## 8) Exported outputs
 
-Click **Export** to generate a structured bundle (exact filenames may vary by session):
+Click **Export** to generate these files.
 
-- **Excel workbook** (recommended):  
-  - **Parameters**: session settings (smoothing level, detection params, etc.).  
-  - **Aggregates**: mean/SD (and N) for each metric over kept periods.  
-  - **PerPeriod_Raw** and **PerPeriod_Filtered**: per-period metrics for both pipelines.  
-  - **Resampled_Periods**: time‑normalized periods for the overlay (matrix-like table).  
-- **CSV mirrors** (optional): same content as above in CSV form.  
-- **Figures** (optional): overlay plots, detection previews.  
-- **Session JSON**: reproducibility snapshot (file paths, parameters, timestamps).
+- The **Excel workbook** contains session parameters, period durations, per-period and aggregate metrics for the unsmoothed and smoothed traces, and the resampled periods used in the overlay.
+- The **PNG figures** show the signal and the period overlay.
+- The **session JSON** records the detected extrema, removed periods, smoothing level, and ambient correction settings.
 
 Use these artifacts for statistics, plotting in external tools, and reproducible pipelines.
 
@@ -126,7 +111,7 @@ Use these artifacts for statistics, plotting in external tools, and reproducible
 
 - Open the published web link (provided in the repository **README**).  
 - **Left sidebar** guides you through: **Load → Smooth → Detect → Curate → Overlay → Metrics → Export**.  
-- A **Help / User Guide** entry links back to this page and provides a PDF download (if included in the repo).
+- The **User Guide** is also available as a Markdown download in the web app.
 
 > The app shows status messages as you progress (e.g., “Peaks detected”, “0 periods kept”); read them if something looks off.
 
@@ -134,12 +119,7 @@ Use these artifacts for statistics, plotting in external tools, and reproducible
 
 ## 10) Local (optional) usage
 
-If you prefer running locally:
-
-1. Create a clean environment (Python ≥ 3.10).  
-2. Install requirements: `pip install -r requirements.txt` (if provided).  
-3. Run: `streamlit run app.py`  
-4. Open the local URL shown in the terminal.
+Follow the [README](../README.md#run-the-desktop-app) to run the Tkinter desktop app. To run the browser interface locally, run `uv run --locked --isolated streamlit run app_streamlit.py` from the repository root and open the local URL shown in the terminal.
 
 ---
 
@@ -148,7 +128,7 @@ If you prefer running locally:
 - Prefer **S=1–2** unless the signal is extremely noisy.  
 - Manually **remove** periods with motion artifacts, clipped peaks, or missed minima.  
 - Ensure **ambient** truly reflects your setup; otherwise, omit it.  
-- Keep consistent **units** (time in seconds or milliseconds—just be explicit).  
+- Convert timestamps to seconds before loading the trace.
 - When publishing, export **Session JSON** and share it with data/figures for reproducibility.
 
 ---
@@ -165,13 +145,13 @@ A: Lower **S** to 1–2. Re‑detect peaks and re‑evaluate APD/overlay.
 A: Ensure you’re clicking the **peak max** of the period you want to toggle. If boundaries look off, insert a **minimum** at the correct location, then re‑detect if necessary.
 
 **Q: “Wrong columns” after loading.**  
-A: Use the column selectors in the loading step, or rename your columns to `time` and `signal` before upload.
+A: Rename your columns to `time` and `signal` before upload.
 
 **Q: APD20/APD50/APD90 seem swapped.**  
 A: Verify baseline and decay crossings; high smoothing or incorrect minima can invert perceived durations. Reduce S and re‑check boundaries first.
 
 **Q: Exported Excel is missing a sheet I expect.**  
-A: Re‑run **Detect peaks** and ensure **Export** completes with at least one kept period. Also confirm you didn’t uncheck optional outputs.
+A: Re-run **Detect peaks** and ensure **Export** completes with at least one kept period.
 
 ---
 
@@ -181,12 +161,6 @@ If KAI supports your research, please cite your manuscript’s methods section a
 
 ---
 
-## 14) Legacy quick start
-
-A legacy quick start for early versions is kept under `docs/legacy/quick_start_guide.txt` for historical reference. The present guide supersedes it.
-
----
-
-## 15) Changelog
+## 14) Changelog
 
 - **1.0 (initial release)**: End‑to‑end pipeline (load → ambient subtraction → smoothing → peak detection → period curation → overlay → metrics → export); Streamlit UI with in‑app user guide link.
