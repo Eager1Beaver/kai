@@ -1,5 +1,4 @@
-/assets/icon/
-!/assets/icon/icon_64x64.png
+/assets/icon/*.png
 /.venv/
 __pycache__/
 .pytest_cache/
