@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
+from os import PathLike
 from typing import Iterable, Optional
 import numpy as np
 import pandas as pd
@@ -18,39 +19,29 @@ def _as_float_1d(a: Iterable) -> np.ndarray:
     arr = np.asarray(a, dtype=float).reshape(-1)
     return arr.astype(np.float64, copy=False)
 
-def _ensure_str(pathlike) -> str:
-    return str(pathlike)
-
 @dataclass
 class LoadInfo:
     path: str
-    sheet: Optional[str]
+    sheet: str | int | None
     time_col: str
     value_col: str
     n_rows: int
 
-def load_signal(path_or_file, *, sheet: Optional[str] = None, time_col: Optional[str] = None, value_col: Optional[str] = None, dropna: bool = True):
-    if isinstance(path_or_file, str):
-        fpath = _ensure_str(path_or_file)
-        lower = fpath.lower()
-        if lower.endswith(".csv"):
-            df = pd.read_csv(fpath)
-        elif lower.endswith((".xlsx", ".xls")):
-            df = pd.read_excel(fpath, sheet_name=sheet)
-        else:
-            raise ValueError("Unsupported file type. Use .csv or .xlsx/.xls")
+def load_signal(path_or_file, *, sheet: str | int | None = None, time_col: Optional[str] = None, value_col: Optional[str] = None, dropna: bool = True):
+    """Load time and signal columns from CSV or an Excel worksheet."""
+    if isinstance(path_or_file, (str, PathLike)):
+        filename = str(path_or_file)
     else:
-        # File-like (BytesIO)
-        fpath = _ensure_str(path_or_file) #
-        lower = path_or_file.name.lower()
-        if lower.endswith(".csv"):
-            path_or_file.seek(0)
-            df = pd.read_csv(path_or_file)
-        elif lower.endswith((".xlsx", ".xls")):
-            path_or_file.seek(0)
-            df = pd.read_excel(path_or_file, sheet_name=sheet)
-        else:
-            raise ValueError("Unsupported file type. Use .csv or .xlsx/.xls")
+        filename = path_or_file.name
+        path_or_file.seek(0)
+
+    filename = filename.lower()
+    if filename.endswith(".csv"):
+        df = pd.read_csv(path_or_file)
+    elif filename.endswith((".xlsx", ".xls")):
+        df = pd.read_excel(path_or_file, sheet_name=0 if sheet is None else sheet)
+    else:
+        raise ValueError("Unsupported file type. Use .csv or .xlsx/.xls")
 
     if df.empty:
         raise ValueError("The file appears to be empty.")
@@ -81,7 +72,7 @@ def load_signal(path_or_file, *, sheet: Optional[str] = None, time_col: Optional
         t = t[order]
         y = y[order]
 
-    info = LoadInfo(path=fpath, sheet=sheet, time_col=tcol, value_col=ycol, n_rows=len(t))
+    info = LoadInfo(path=str(path_or_file), sheet=sheet, time_col=tcol, value_col=ycol, n_rows=len(t))
     return t, y, info
 
 def resample_series(t_target: np.ndarray, t_src: np.ndarray, y_src: np.ndarray, *, offset_ms: float = 0.0) -> np.ndarray:
