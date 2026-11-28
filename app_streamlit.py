@@ -212,7 +212,8 @@ def load_user_guide() -> str:
 
 # Main Streamlit App
 def main():
-    st.set_page_config(page_title="KAI - Calcium Imaging Analyzer", layout="wide")
+    icon_path = Path(__file__).resolve().parent / "src" / "ui" / "kai.png"
+    st.set_page_config(page_title="KAI - Calcium Imaging Analyzer", page_icon=icon_path, layout="wide")
     st.title("KAI - Calcium Imaging Analyzer")
 
     guide_md = load_user_guide()
